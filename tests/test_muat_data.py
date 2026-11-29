@@ -238,3 +238,17 @@ def test_relasi_tanpa_id_kabel_atau_landing_dibuang(tmp_path):
     d = muat_data.muat_semua(folder)
     assert len(d.relasi) == len(relasi)
     assert all(isinstance(x, str) for x in d.landing_dari_kabel(kabel_uji))
+
+
+def test_negara_indonesia_beda_huruf_tetap_dalam_negeri(tmp_path):
+    folder = tmp_path / "data"
+    shutil.copytree(muat_data.DATA, folder)
+    landing = pd.read_csv(folder / "landing_station.csv")
+    idn = landing["negara"] == "Indonesia"
+    landing.loc[idn, "negara"] = ["indonesia", "INDONESIA "] * (idn.sum() // 2) + ["indonesia"] * (idn.sum() % 2)
+    landing.to_csv(folder / "landing_station.csv", index=False)
+    d = muat_data.muat_semua(folder)
+    assert (d.landing["negara"] == "Indonesia").sum() == idn.sum()
+    hasil = jaringan.simulasi(d, [])
+    assert len(hasil) == idn.sum()
+    assert "Indonesia" not in set(jaringan.gateway_luar_negeri(d)["negara"])
