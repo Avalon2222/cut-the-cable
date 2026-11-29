@@ -123,6 +123,9 @@ def muat_semua(folder: Path = DATA) -> Data:
     # Graf membandingkan negara == "Indonesia" persis; "Indonesia " dari suntingan manual
     # membuat landing dalam negeri terhitung sebagai luar negeri.
     landing["negara"] = landing["negara"].where(landing["negara"].isna(), landing["negara"].astype(str).str.strip())
+    # "indonesia" atau "INDONESIA" dulu lolos dari saringan itu juga: landing-nya hilang dari tabel
+    # simulasi dan komponennya dianggap sudah "punya jalur ke luar negeri".
+    landing["negara"] = landing["negara"].mask(landing["negara"].astype(str).str.casefold() == "indonesia", "Indonesia")
     # Landing Indonesia yang wilayahnya kosong (baris baru dari suntingan manual) tetap bisa ditentukan
     # dari koordinatnya; dulu ia terkumpul di baris "Tidak diketahui" pada ringkasan per wilayah.
     kosong = (landing["wilayah"].astype(str).str.strip() == "") & (landing["negara"] == "Indonesia")
