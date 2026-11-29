@@ -58,6 +58,10 @@ def tentukan_wilayah(lat: float, lon: float) -> str:
         return ""
     if not (math.isfinite(lat) and math.isfinite(lon)):
         return ""   # NaN dan tak hingga sama-sama bukan koordinat; inf jangan sampai jatuh ke Papua
+    # Titik di luar kotak perairan Indonesia (lat/lon tertukar, "Null Island" 0,0, atau salah ketik)
+    # dulu tetap jatuh ke "Papua" atau "Sumatra"; wilayahnya lebih jujur dibiarkan kosong.
+    if not di_kotak_indonesia(lat, lon):
+        return ""
     # 1. Papua: semua yang di timur 135° BT, plus kepala burung (Sorong, Fakfak, Kaimana, Timika)
     if lon >= 135.0 or (lon >= 130.3 and lat >= -4.7):
         return "Papua"
