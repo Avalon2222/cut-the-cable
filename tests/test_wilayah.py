@@ -92,3 +92,13 @@ def test_koordinat_tak_hingga_tidak_masuk_wilayah():
     assert wilayah.tentukan_wilayah(float("inf"), 106.8) == ""
     assert wilayah.tentukan_wilayah(-6.1, float("-inf")) == ""
     assert wilayah.tentukan_wilayah(float("inf"), float("inf")) == ""
+
+
+@pytest.mark.parametrize("lat, lon", [(35.6, 139.7), (0.0, 0.0), (106.8, -6.2), (13.5, 144.8)])
+def test_koordinat_di_luar_indonesia_tidak_dapat_wilayah(lat, lon):
+    assert wilayah.tentukan_wilayah(lat, lon) == ""
+
+
+def test_koordinat_di_tepi_kotak_tetap_dapat_wilayah():
+    assert wilayah.tentukan_wilayah(1.3, 103.8) == "Sumatra & Kepulauan Riau"   # Singapura, masih di kotak
+    assert wilayah.tentukan_wilayah(-10.2, 123.6) == "Bali & Nusa Tenggara"     # Kupang, dekat tepi selatan
