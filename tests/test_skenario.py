@@ -218,3 +218,10 @@ def test_kabel_lewat_kotak_id_geojson_berspasi(data):
     ]
     batam = Kotak("Batam", 103.5, 104.5, 0.9, 1.5)
     assert skenario.kabel_lewat_kotak(data, batam) == {"int-1"}
+
+
+def test_kabel_lewat_kotak_lewati_id_yang_tidak_ada_di_tabel(data):
+    data.geo["features"].append({"type": "Feature", "properties": {"id": "kabel-hantu"},
+                                 "geometry": {"type": "LineString", "coordinates": [[104.0, 1.1], [103.8, 1.3]]}})
+    batam = Kotak("Batam", 103.5, 104.5, 0.9, 1.5)
+    assert skenario.kabel_lewat_kotak(data, batam, hanya_aktif=False, sertakan_transit=True) == {"int-1"}
