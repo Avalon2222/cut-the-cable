@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import jaringan, muat_data, skenario
+from src import jaringan, muat_data, skenario, wilayah
 from src.jaringan import PENJELASAN_STATUS, STATUS, WARNA_STATUS
 from src.muat_data import LABEL_KATEGORI
 from src.skenario import AREA_PRESET, Kotak
@@ -624,7 +624,11 @@ with tab_landing:
         "kecuali ada landing station lain dalam radius darat."
     )
 
-    tabel = landing_idn.sort_values(["n_kabel", "nama"], ascending=[False, True])[
+    teks_landing = st.text_input("🔎 Cari landing station", placeholder="mis. papua, batam, palapa ring")
+    landing_cari = wilayah.cari_landing(landing_idn, teks_landing)
+    if teks_landing.strip():
+        st.caption(f"{len(landing_cari)} dari {len(landing_idn)} landing station cocok.")
+    tabel = landing_cari.sort_values(["n_kabel", "nama"], ascending=[False, True])[
         ["kota", "wilayah", "n_kabel", "n_internasional", "daftar_kabel", "lat", "lon"]
     ].rename(columns={"kota": "Landing station", "wilayah": "Wilayah", "n_kabel": "Kabel aktif", "n_internasional": "…internasional",
                       "daftar_kabel": "Kabel", "lat": "Lat", "lon": "Lon"})
