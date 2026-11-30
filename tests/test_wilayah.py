@@ -102,3 +102,16 @@ def test_koordinat_di_luar_indonesia_tidak_dapat_wilayah(lat, lon):
 def test_koordinat_di_tepi_kotak_tetap_dapat_wilayah():
     assert wilayah.tentukan_wilayah(1.3, 103.8) == "Sumatra & Kepulauan Riau"   # Singapura, masih di kotak
     assert wilayah.tentukan_wilayah(-10.2, 123.6) == "Bali & Nusa Tenggara"     # Kupang, dekat tepi selatan
+
+
+def test_cari_landing_semua_kata_harus_cocok():
+    tabel = pd.DataFrame({
+        "kota": ["Jayapura", "Sorong", "Batam"],
+        "wilayah": ["Papua", "Papua", "Sumatra & Kepulauan Riau"],
+        "daftar_kabel": ["Palapa Ring East; SMPCS", "Palapa Ring East", None],
+    })
+    assert list(wilayah.cari_landing(tabel, "papua SMPCS")["kota"]) == ["Jayapura"]
+    assert list(wilayah.cari_landing(tabel, "palapa")["kota"]) == ["Jayapura", "Sorong"]
+    assert list(wilayah.cari_landing(tabel, " batam ")["kota"]) == ["Batam"]
+    assert len(wilayah.cari_landing(tabel, "")) == 3
+    assert wilayah.cari_landing(tabel, "jawa").empty

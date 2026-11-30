@@ -82,3 +82,17 @@ def tentukan_wilayah(lat: float, lon: float) -> str:
         return "Jawa"
     # 7. Sisanya: Sumatra beserta Kepulauan Riau, Natuna, Bangka-Belitung
     return "Sumatra & Kepulauan Riau"
+
+
+def cari_landing(tabel, teks: str, kolom: tuple[str, ...] = ("kota", "nama", "wilayah", "daftar_kabel")):
+    """Saring tabel landing station: semua kata di ``teks`` harus muncul (tidak peka huruf besar-kecil)
+    di salah satu kolom. "papua palapa" menemukan landing di Papua yang disinggahi Palapa Ring."""
+    kata = str(teks or "").lower().split()
+    if not kata:
+        return tabel.copy()
+    ada = [k for k in kolom if k in tabel.columns]
+    if not ada:
+        return tabel.iloc[0:0].copy()
+    gabung = tabel[ada].fillna("").astype(str).agg(" ".join, axis=1).str.lower()
+    topeng = gabung.map(lambda baris: all(k in baris for k in kata))
+    return tabel[topeng.astype(bool)].copy()
