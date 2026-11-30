@@ -359,3 +359,17 @@ def test_putus_id_berspasi_dan_kosong(data):
     berspasi = jaringan.simulasi(data, [" int-1 ", "", None]).set_index("id")
     assert berspasi.loc["btm", "n_kabel_sisa"] == biasa.loc["btm", "n_kabel_sisa"] == 1
     assert not jaringan.bangun_graf(data, " int-1").has_edge("btm", "sg")
+
+
+def test_kabel_kritis_mengurutkan_dampak_satu_kabel():
+    tabel = jaringan.kabel_kritis(buat_data_mainan(), teratas=None)
+    # rencana (int-3) tidak ikut; 6 kabel aktif
+    assert set(tabel["id"]) == {"int-1", "int-2", "dom-1", "dom-2", "dom-3", "dom-4"}
+    assert tabel.iloc[0]["id"] == "dom-4"          # Padang & Mentawai gelap total
+    assert tabel.iloc[0]["gelap_total"] == 2
+    per = tabel.set_index("id")
+    assert per.loc["dom-2", "gelap_total"] == 1    # Surabaya
+    assert per.loc["dom-3", "terputus"] == 1       # Ancol hidup lewat darat
+    assert per.loc["int-2", "terputus"] == 0
+    assert len(jaringan.kabel_kritis(buat_data_mainan(), teratas=2)) == 2
+    assert jaringan.kabel_kritis(buat_data_mainan(), teratas=-1).empty
