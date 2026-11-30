@@ -539,6 +539,20 @@ with tab_gateway:
         "yang juga mampir di Singapura. Coba skenario \"Semua kabel ke satu negara → Singapore\" di tab sebelumnya."
     )
 
+    st.subheader("Siapa pemilik kabelnya?")
+    pemilik = jaringan.pemilik_teratas(data, sertakan_rencana, teratas=15)
+    if pemilik.empty:
+        st.info("Data pemilik kabel tidak tersedia.")
+    else:
+        fig_p = px.bar(
+            pemilik.iloc[::-1], x=["domestik", "internasional"], y="pemilik", orientation="h",
+            title="Jumlah kabel per pemilik (anggota konsorsium dihitung masing-masing)",
+            labels={"value": "Kabel", "pemilik": "", "variable": ""},
+            color_discrete_map={k: WARNA_KATEGORI[k] for k in ("domestik", "internasional")},
+            hover_data={"panjang_km": ":,.0f"},
+        )
+        st.plotly_chart(rapikan(fig_p, 460), width="stretch", key="bar_pemilik")
+
     st.subheader("Kapan kabel-kabel ini dibangun?")
     per_tahun = jaringan.kabel_per_tahun(data)
     per_tahun["kelompok"] = per_tahun.apply(lambda r: f"{r['kategori']} ({r['status']})", axis=1)

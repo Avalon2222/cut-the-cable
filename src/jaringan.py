@@ -322,3 +322,47 @@ def kabel_kritis(data: Data, sertakan_rencana: bool = False, radius_darat_km: fl
     tabel = tabel.sort_values(["terputus", "rentan", "nama"], ascending=[False, False, True], kind="mergesort")
     tabel = tabel.reset_index(drop=True)
     return tabel if teratas is None else tabel.head(max(teratas, 0))
+
+
+def _pisah_pemilik(teks) -> list[str]:
+    """ "A, B (PT B, Tbk), C" -> ["A", "B (PT B, Tbk)", "C"]: koma di dalam kurung bukan pemisah."""
+    if not isinstance(teks, str):
+        return []
+    hasil, sekarang, dalam = [], [], 0
+    for ch in teks:
+        if ch == "(":
+            dalam += 1
+        elif ch == ")":
+            dalam = max(dalam - 1, 0)
+        if ch == "," and dalam == 0:
+            hasil.append("".join(sekarang))
+            sekarang = []
+        else:
+            sekarang.append(ch)
+    hasil.append("".join(sekarang))
+    return [h.strip() for h in hasil if h.strip()]
+
+
+def pemilik_teratas(data: Data, sertakan_rencana: bool = False, teratas: int | None = 15) -> pd.DataFrame:
+    """Siapa yang memiliki kabel Indonesia: jumlah kabel per pemilik (konsorsium dihitung untuk tiap anggotanya),
+    dipisah domestik dan internasional, ditambah total panjang kabelnya (km)."""
+    kabel = kabel_aktif(data, sertakan_rencana)
+    pemilik = kabel["pemilik"] if "pemilik" in kabel else pd.Series(None, index=kabel.index)
+    panjang = kabel["panjang_km"] if "panjang_km" in kabel else pd.Series(float("nan"), index=kabel.index)
+    baris = [
+        {"pemilik": p, "kategori": kat, "panjang_km": km}
+        for teks, kat, km in zip(pemilik, kabel["kategori"], panjang) for p in dict.fromkeys(_pisah_pemilik(teks))
+    ]
+    kolom = ["pemilik", "kabel", "domestik", "internasional", "panjang_km"]
+    if not baris:
+        return pd.DataFrame(columns=kolom)
+    df = pd.DataFrame(baris)
+    tabel = df.groupby("pemilik").agg(
+        kabel=("kategori", "size"),
+        domestik=("kategori", lambda s: int((s == "domestik").sum())),
+        internasional=("kategori", lambda s: int((s == "internasional").sum())),
+        panjang_km=("panjang_km", lambda s: float(pd.to_numeric(s, errors="coerce").sum())),
+    ).reset_index()
+    tabel = tabel.sort_values(["kabel", "panjang_km", "pemilik"], ascending=[False, False, True], kind="mergesort")
+    tabel = tabel.reset_index(drop=True)[kolom]
+    return tabel if teratas is None else tabel.head(max(teratas, 0))
