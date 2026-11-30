@@ -373,3 +373,20 @@ def test_kabel_kritis_mengurutkan_dampak_satu_kabel():
     assert per.loc["int-2", "terputus"] == 0
     assert len(jaringan.kabel_kritis(buat_data_mainan(), teratas=2)) == 2
     assert jaringan.kabel_kritis(buat_data_mainan(), teratas=-1).empty
+
+
+def test_pemilik_teratas_konsorsium_dan_koma_dalam_kurung():
+    data = buat_data_mainan()
+    pemilik = {"int-1": "Telkom, Super (PT Super, Tbk)", "int-2": "Telkom", "dom-1": "Super (PT Super, Tbk)",
+               "dom-2": "Telkom, Telkom", "dom-3": None, "dom-4": "Moratel"}
+    data.kabel["pemilik"] = data.kabel["id"].map(pemilik)
+    data.kabel["panjang_km"] = 100.0
+    tabel = jaringan.pemilik_teratas(data, teratas=None)
+    assert list(tabel["pemilik"]) == ["Telkom", "Super (PT Super, Tbk)", "Moratel"]
+    telkom = tabel.iloc[0]
+    assert (telkom["kabel"], telkom["domestik"], telkom["internasional"]) == (3, 1, 2)
+    assert telkom["panjang_km"] == 300.0
+
+
+def test_pemilik_teratas_tanpa_kolom_pemilik():
+    assert jaringan.pemilik_teratas(buat_data_mainan()).empty
