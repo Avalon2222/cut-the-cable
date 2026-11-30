@@ -293,3 +293,32 @@ def kabel_per_tahun(data: Data) -> pd.DataFrame:
     t = k.groupby(["tahun_rfs", "kategori", "status"]).size().reset_index(name="jumlah")
     t["tahun_rfs"] = t["tahun_rfs"].astype(int)
     return t.sort_values("tahun_rfs")
+
+
+def kabel_kritis(data: Data, sertakan_rencana: bool = False, radius_darat_km: float = RADIUS_DARAT_KM,
+                 teratas: int | None = 10) -> pd.DataFrame:
+    """Peringkat kabel menurut dampak bila HANYA kabel itu yang putus (single point of failure).
+
+    Untuk tiap kabel aktif dijalankan `simulasi`, lalu dihitung berapa landing station Indonesia yang
+    terputus dari dunia (gelap total + terputus + hidup lewat darat) dan berapa yang jadi rentan.
+    Urut dari yang paling banyak terputus; seri diurutkan menurut nama kabel.
+    """
+    kabel = kabel_aktif(data, sertakan_rencana)
+    nama = _peta_nama_kabel(kabel)
+    kategori = kabel.set_index("id")["kategori"].to_dict()
+    baris = []
+    for id_kabel in kabel["id"]:
+        hasil = simulasi(data, [id_kabel], sertakan_rencana, radius_darat_km)
+        status = hasil.loc[hasil["n_kabel_awal"] > 0, "status"].astype(str)
+        baris.append({
+            "id": id_kabel,
+            "nama": nama.get(id_kabel, id_kabel),
+            "kategori": kategori.get(id_kabel, ""),
+            "terputus": int(status.isin(["Gelap total", "Terputus dari dunia", "Hidup lewat darat"]).sum()),
+            "gelap_total": int((status == "Gelap total").sum()),
+            "rentan": int((status == "Rentan (1 kabel tersisa)").sum()),
+        })
+    tabel = pd.DataFrame(baris, columns=["id", "nama", "kategori", "terputus", "gelap_total", "rentan"])
+    tabel = tabel.sort_values(["terputus", "rentan", "nama"], ascending=[False, False, True], kind="mergesort")
+    tabel = tabel.reset_index(drop=True)
+    return tabel if teratas is None else tabel.head(max(teratas, 0))

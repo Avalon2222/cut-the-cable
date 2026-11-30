@@ -76,6 +76,12 @@ def muat():
 
 
 data, df_dc = muat()
+
+
+@st.cache_data(show_spinner="Mensimulasikan putusnya setiap kabel satu per satu...")
+def peringkat_kritis(sertakan_rencana: bool, radius_darat: float):
+    return jaringan.kabel_kritis(data, sertakan_rencana, radius_darat, teratas=15)
+
 kabel_idn = data.kabel[data.kabel["kategori"].isin(["domestik", "internasional"])]
 kabel_aktif = kabel_idn[kabel_idn["status"] == "aktif"]
 nama_kabel = data.kabel.set_index("id")["nama"].to_dict()
@@ -477,6 +483,20 @@ Kode: `src/skenario.py` (`segmen_memotong_kotak`, `kabel_lewat_kotak`), diuji di
                 )
 
 # ---------------------------------------------------------------- 5c. GATEWAY
+    st.markdown("#### Kabel mana yang paling kritis?")
+    if st.toggle("Hitung dampak tiap kabel kalau putus sendirian", value=False,
+                 help="Menjalankan simulasi untuk setiap kabel aktif (sekitar 60 kali). Hasilnya disimpan di cache."):
+        kritis = peringkat_kritis(sertakan_rencana, radius_darat)
+        st.dataframe(
+            kritis.drop(columns="id").rename(columns={
+                "nama": "Kabel", "kategori": "Kategori", "terputus": "Landing terputus",
+                "gelap_total": "…gelap total", "rentan": "Jadi rentan (1 kabel)",
+            }),
+            hide_index=True, width="stretch",
+        )
+        st.caption("Kabel di urutan atas adalah single point of failure: kabel tunggal yang kalau putus "
+                   "langsung memutus satu atau beberapa landing station dari dunia.")
+
 with tab_gateway:
     st.subheader("Ke mana kabel internasional Indonesia pergi?")
     st.caption("Satu kabel bisa mendarat di beberapa negara sekaligus, sehingga total persen melebihi 100%.")
