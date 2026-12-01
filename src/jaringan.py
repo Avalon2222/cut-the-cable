@@ -423,3 +423,28 @@ def bandingkan_kabel(data: Data, id_a: str, id_b: str) -> pd.DataFrame:
     teks_bersama = ", ".join(bersama) if bersama else "-"
     return pd.concat([hasil, pd.DataFrame([{"metrik": "Landing bersama", "a": teks_bersama, "b": teks_bersama}])],
                      ignore_index=True)
+
+
+def temuan_cepat(data: Data, tahun_acuan: int) -> list[str]:
+    """Kalimat temuan singkat: jumlah kabel aktif, negara gerbang utama, landing satu kabel, kabel menua.
+
+    Hanya memakai kabel aktif yang mendarat di Indonesia. Data tanpa kabel menghasilkan list kosong.
+    """
+    kabel = kabel_aktif(data)
+    if kabel.empty:
+        return []
+    intl = int((kabel["kategori"] == "internasional").sum())
+    kalimat = [f"{len(kabel)} kabel aktif mendarat di Indonesia: {intl} internasional dan {len(kabel) - intl} domestik."]
+    gw = gateway_luar_negeri(data)
+    if not gw.empty:
+        kalimat.append(f"{gw.loc[0, 'negara']} adalah gerbang utama: {gw.loc[0, 'persen']}% kabel internasional mendarat di sana.")
+    rel = data.relasi[data.relasi["id_kabel"].isin(kabel["id"])].drop_duplicates(["id_kabel", "id_landing"])
+    idn = set(data.landing.loc[data.landing["negara"] == "Indonesia", "id"])
+    per_landing = rel[rel["id_landing"].isin(idn)].groupby("id_landing")["id_kabel"].nunique()
+    if len(per_landing):
+        satu = int((per_landing == 1).sum())
+        kalimat.append(f"{satu} dari {len(per_landing)} landing station Indonesia hanya dilayani satu kabel aktif.")
+    tua = kabel_menua(data, tahun_acuan, ambang_sisa=0)
+    if len(tua):
+        kalimat.append(f"{len(tua)} kabel aktif sudah mencapai atau melewati umur desain {UMUR_DESAIN_TAHUN} tahun.")
+    return kalimat

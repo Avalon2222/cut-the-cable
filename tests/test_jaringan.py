@@ -420,3 +420,14 @@ def test_bandingkan_kabel_dan_landing_bersama(data):
 def test_bandingkan_kabel_id_tidak_ada(data):
     with pytest.raises(ValueError, match="tidak ada"):
         jaringan.bandingkan_kabel(data, "int-1", "zzz")
+
+
+def test_temuan_cepat_jaringan_mainan(data):
+    kalimat = jaringan.temuan_cepat(data, 2036)
+    assert kalimat[0] == "6 kabel aktif mendarat di Indonesia: 2 internasional dan 4 domestik."
+    assert kalimat[1] == "Singapore adalah gerbang utama: 100% kabel internasional mendarat di sana."
+    # btm (2 kabel), jkt (4), anc/sby/pdg/mtw (1 masing-masing); Manado hanya punya kabel rencana.
+    assert kalimat[2] == "4 dari 6 landing station Indonesia hanya dilayani satu kabel aktif."
+    # 2036: int-1 (2010) sudah 26 tahun.
+    assert kalimat[3] == "1 kabel aktif sudah mencapai atau melewati umur desain 25 tahun."
+    assert len(jaringan.temuan_cepat(data, 2020)) == 3
