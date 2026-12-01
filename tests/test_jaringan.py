@@ -403,3 +403,20 @@ def test_kabel_menua_hanya_kabel_aktif_mendekati_umur_desain(data):
 
 def test_kabel_menua_tidak_ada_yang_tua(data):
     assert jaringan.kabel_menua(data, 2020).empty
+
+
+def test_bandingkan_kabel_dan_landing_bersama(data):
+    hasil = jaringan.bandingkan_kabel(data, "int-2", "dom-2").set_index("metrik")
+    assert hasil.loc["Kategori", "a"] == "internasional" and hasil.loc["Kategori", "b"] == "domestik"
+    assert hasil.loc["Siap pakai (RFS)", "b"] == "2013"
+    assert hasil.loc["Landing station", "a"] == "2"
+    assert hasil.loc["Negara", "a"] == "Indonesia, Singapore"
+    # Keduanya singgah di Jakarta.
+    assert hasil.loc["Landing bersama", "a"] == "Jakarta"
+    tanpa = jaringan.bandingkan_kabel(data, "int-1", "dom-4").set_index("metrik")
+    assert tanpa.loc["Landing bersama", "a"] == "-"
+
+
+def test_bandingkan_kabel_id_tidak_ada(data):
+    with pytest.raises(ValueError, match="tidak ada"):
+        jaringan.bandingkan_kabel(data, "int-1", "zzz")
