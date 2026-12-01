@@ -390,3 +390,36 @@ def kabel_menua(data: Data, tahun_acuan: int, umur_desain: int = UMUR_DESAIN_TAH
     k["tahun_rfs"] = k["tahun_rfs"].astype(int)
     k = k[k["sisa_umur"] <= ambang_sisa]
     return k.sort_values(["umur", "nama"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]
+
+
+def bandingkan_kabel(data: Data, id_a: str, id_b: str) -> pd.DataFrame:
+    """Dua kabel berdampingan: kategori, status, tahun siap pakai, panjang, jumlah landing, negara, pemilik.
+
+    Juga baris "Landing bersama": landing station yang disinggahi kedua kabel (titik kegagalan bersama).
+    Id yang tidak ada ditolak dengan ValueError.
+    """
+    tabel = data.kabel.set_index("id")
+    for i in (id_a, id_b):
+        if i not in tabel.index:
+            raise ValueError(f"Kabel {i!r} tidak ada di data.")
+    nama_landing = data.landing.set_index("id")["kota"].to_dict()
+    bersama = [nama_landing.get(x, x) for x in data.landing_dari_kabel(id_a) if x in set(data.landing_dari_kabel(id_b))]
+
+    def isi(i: str) -> list[str]:
+        k = tabel.loc[i]
+        tahun = pd.to_numeric(k.get("tahun_rfs"), errors="coerce")
+        panjang = pd.to_numeric(k.get("panjang_km"), errors="coerce")
+        return [
+            str(k.get("kategori", "-")), str(k.get("status", "-")),
+            str(int(tahun)) if pd.notna(tahun) else "-",
+            f"{panjang:,.0f} km".replace(",", ".") if pd.notna(panjang) else "-",
+            str(len(data.landing_dari_kabel(i))),
+            str(k.get("negara", "") or "-").replace("|", ", "),
+            str(k.get("pemilik", "") or "-") if pd.notna(k.get("pemilik", None)) else "-",
+        ]
+
+    metrik = ["Kategori", "Status", "Siap pakai (RFS)", "Panjang", "Landing station", "Negara", "Pemilik"]
+    hasil = pd.DataFrame({"metrik": metrik, "a": isi(id_a), "b": isi(id_b)})
+    teks_bersama = ", ".join(bersama) if bersama else "-"
+    return pd.concat([hasil, pd.DataFrame([{"metrik": "Landing bersama", "a": teks_bersama, "b": teks_bersama}])],
+                     ignore_index=True)

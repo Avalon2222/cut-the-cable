@@ -300,6 +300,17 @@ with tab_peta:
         "mendarat. Perhatikan betapa padatnya Batam-Singapura dan Teluk Jakarta dibanding Indonesia timur."
     )
 
+    with st.expander("⚖️ Bandingkan dua kabel", expanded=False):
+        nama_ke_id = dict(zip(kabel_idn["nama"], kabel_idn["id"]))
+        daftar_nama_kabel = sorted(nama_ke_id)
+        b1, b2 = st.columns(2)
+        kabel_a = b1.selectbox("Kabel pertama", daftar_nama_kabel, index=0, key="banding_kabel_a")
+        kabel_b = b2.selectbox("Kabel kedua", daftar_nama_kabel, index=min(1, len(daftar_nama_kabel) - 1), key="banding_kabel_b")
+        banding = jaringan.bandingkan_kabel(data, nama_ke_id[kabel_a], nama_ke_id[kabel_b])
+        label_b = kabel_b if kabel_b != kabel_a else f"{kabel_b} (2)"
+        st.dataframe(banding.rename(columns={"metrik": "", "a": kabel_a, "b": label_b}), hide_index=True, width="stretch")
+        st.caption("Landing bersama = tempat kedua kabel naik ke darat yang sama; gangguan di sana bisa memutus keduanya sekaligus.")
+
     tahun_ini = pd.Timestamp.now(tz="Asia/Jakarta").year
     tua = jaringan.kabel_menua(data, tahun_ini)
     with st.expander(f"⏳ Kabel yang mendekati akhir umur desain ({len(tua)})", expanded=False):
