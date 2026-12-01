@@ -276,6 +276,9 @@ with tab_peta:
     pilihan_sorot = ["(tidak ada)"] + kabel_idn.sort_values("nama")["nama"].tolist()
     nama_sorot = c2.selectbox("Sorot satu kabel", pilihan_sorot, index=0, label_visibility="collapsed")
     id_sorot = None if nama_sorot == "(tidak ada)" else kabel_idn.loc[kabel_idn["nama"] == nama_sorot, "id"].iloc[0]
+    temuan = jaringan.temuan_cepat(data, pd.Timestamp.now(tz="Asia/Jakarta").year)
+    if temuan:
+        st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
     st.plotly_chart(peta_jaringan(id_sorot), width="stretch", key="peta_utama")
 
     if id_sorot:
