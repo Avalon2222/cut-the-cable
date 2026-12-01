@@ -300,6 +300,17 @@ with tab_peta:
         "mendarat. Perhatikan betapa padatnya Batam-Singapura dan Teluk Jakarta dibanding Indonesia timur."
     )
 
+    tahun_ini = pd.Timestamp.now(tz="Asia/Jakarta").year
+    tua = jaringan.kabel_menua(data, tahun_ini)
+    with st.expander(f"⏳ Kabel yang mendekati akhir umur desain ({len(tua)})", expanded=False):
+        st.caption(f"Umur desain kabel laut umumnya {jaringan.UMUR_DESAIN_TAHUN} tahun. Daftar ini berisi kabel aktif "
+                   "yang sisa umurnya 5 tahun atau kurang; angka negatif berarti sudah melewati umur desain.")
+        st.dataframe(
+            tua.drop(columns="id").rename(columns={"nama": "Kabel", "kategori": "Kategori", "tahun_rfs": "RFS",
+                                                   "umur": "Umur (tahun)", "sisa_umur": "Sisa umur (tahun)"}),
+            hide_index=True, width="stretch",
+        )
+
     with st.expander("📜 Daftar kabel yang mendarat di Indonesia", expanded=False):
         tabel = kabel_idn[["nama", "kategori", "status", "tahun_rfs", "panjang_km", "n_landing", "n_landing_indonesia", "negara", "pemilik"]].copy()
         tabel["negara"] = tabel["negara"].str.replace("|", ", ", regex=False)

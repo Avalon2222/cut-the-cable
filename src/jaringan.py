@@ -366,3 +366,27 @@ def pemilik_teratas(data: Data, sertakan_rencana: bool = False, teratas: int | N
     tabel = tabel.sort_values(["kabel", "panjang_km", "pemilik"], ascending=[False, False, True], kind="mergesort")
     tabel = tabel.reset_index(drop=True)[kolom]
     return tabel if teratas is None else tabel.head(max(teratas, 0))
+
+
+UMUR_DESAIN_TAHUN = 25
+
+
+def kabel_menua(data: Data, tahun_acuan: int, umur_desain: int = UMUR_DESAIN_TAHUN, ambang_sisa: int = 5) -> pd.DataFrame:
+    """Kabel aktif Indonesia yang sisa umur desainnya ``ambang_sisa`` tahun atau kurang (atau sudah lewat).
+
+    Umur desain kabel laut umumnya ~25 tahun; setelah itu operator biasanya memensiunkan atau mengganti
+    kabel. Kolom: id, nama, kategori, tahun_rfs, umur, sisa_umur (negatif = sudah lewat). Kabel tanpa
+    tahun RFS dilewati. Urut dari yang paling tua.
+    """
+    kolom = ["id", "nama", "kategori", "tahun_rfs", "umur", "sisa_umur"]
+    kabel = kabel_aktif(data)
+    tahun = pd.to_numeric(kabel["tahun_rfs"], errors="coerce")
+    k = kabel.assign(tahun_rfs=tahun)[tahun.notna() & (tahun <= tahun_acuan)].copy()
+    if k.empty:
+        return pd.DataFrame(columns=kolom)
+    k["nama"] = k["id"].map(_peta_nama_kabel(k))
+    k["umur"] = (tahun_acuan - k["tahun_rfs"]).astype(int)
+    k["sisa_umur"] = umur_desain - k["umur"]
+    k["tahun_rfs"] = k["tahun_rfs"].astype(int)
+    k = k[k["sisa_umur"] <= ambang_sisa]
+    return k.sort_values(["umur", "nama"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]
