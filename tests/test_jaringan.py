@@ -390,3 +390,16 @@ def test_pemilik_teratas_konsorsium_dan_koma_dalam_kurung():
 
 def test_pemilik_teratas_tanpa_kolom_pemilik():
     assert jaringan.pemilik_teratas(buat_data_mainan()).empty
+
+
+def test_kabel_menua_hanya_kabel_aktif_mendekati_umur_desain(data):
+    # Acuan 2036: int-1 (2010) umur 26 -> lewat 1 tahun; int-2 (2015) umur 21 -> sisa 4; dom-4 (2016) sisa 5.
+    hasil = jaringan.kabel_menua(data, 2036, umur_desain=25, ambang_sisa=4)
+    assert list(hasil["id"]) == ["int-1", "dom-1", "dom-2", "dom-3", "int-2"]
+    assert hasil.loc[0, "sisa_umur"] == -1 and hasil.loc[0, "umur"] == 26
+    # Kabel transit dan rencana tidak pernah ikut.
+    assert not {"tr-1", "int-3"} & set(hasil["id"])
+
+
+def test_kabel_menua_tidak_ada_yang_tua(data):
+    assert jaringan.kabel_menua(data, 2020).empty
