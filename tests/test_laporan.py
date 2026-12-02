@@ -59,3 +59,18 @@ def test_laporan_markdown_tanpa_kabel_aktif():
     kabel = data.kabel.assign(status="rencana")
     kosong = Data(kabel=kabel, landing=data.landing, relasi=data.relasi, geo=data.geo, meta=data.meta)
     assert "Tidak ada kabel aktif" in laporan.laporan_markdown(kosong, 2026)
+
+
+def test_teks_bagikan_lengkap_dan_dipotong():
+    teks = laporan.teks_bagikan(buat_data_mainan(), 2026)
+    assert teks.startswith("Cut the Cable: 6 kabel laut aktif mendarat di Indonesia (2 internasional), 1 lagi direncanakan.")
+    assert "Gerbang utama ke dunia: Singapore (2 kabel)." in teks
+    assert teks.endswith("#kabellaut #infrastruktur") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(buat_data_mainan(), 2026, batas=40)
+    assert len(pendek) <= 40 and pendek.endswith("…")
+
+
+def test_teks_bagikan_tanpa_kabel_aktif():
+    data = buat_data_mainan()
+    kosong = Data(kabel=data.kabel.assign(status="rencana"), landing=data.landing, relasi=data.relasi, geo=data.geo, meta=data.meta)
+    assert "tidak ada kabel aktif" in laporan.teks_bagikan(kosong, 2026)
