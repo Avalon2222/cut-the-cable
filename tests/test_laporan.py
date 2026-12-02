@@ -43,3 +43,19 @@ def test_cek_kualitas_kosong():
     kosong = Data(kabel=data.kabel.iloc[0:0], landing=data.landing, relasi=data.relasi.iloc[0:0], geo=data.geo, meta=data.meta)
     hasil = laporan.cek_kualitas(kosong)
     assert len(hasil) == 2 and hasil.iloc[0]["status"] == "perhatian"
+
+
+def test_laporan_markdown_lengkap():
+    teks = laporan.laporan_markdown(buat_data_mainan(), 2026)
+    assert teks.startswith("# Cut the Cable: kabel laut Indonesia")
+    assert "Kabel aktif yang mendarat di Indonesia: **6** (domestik 4, internasional 2)" in teks
+    assert "Kabel rencana: **1**; landing station Indonesia: **7**" in teks
+    assert "## Gerbang luar negeri" in teks and "| Singapore | 2 |" in teks
+    assert "## Kabel paling kritis" in teks and "| Padang-Mentawai | domestik | 2 | 2 |" in teks
+
+
+def test_laporan_markdown_tanpa_kabel_aktif():
+    data = buat_data_mainan()
+    kabel = data.kabel.assign(status="rencana")
+    kosong = Data(kabel=kabel, landing=data.landing, relasi=data.relasi, geo=data.geo, meta=data.meta)
+    assert "Tidak ada kabel aktif" in laporan.laporan_markdown(kosong, 2026)
