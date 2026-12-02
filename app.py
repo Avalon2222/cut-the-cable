@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import jaringan, muat_data, skenario, wilayah
+from src import jaringan, laporan, muat_data, skenario, wilayah
 from src.jaringan import PENJELASAN_STATUS, STATUS, WARNA_STATUS
 from src.muat_data import LABEL_KATEGORI
 from src.skenario import AREA_PRESET, Kotak
@@ -704,6 +704,10 @@ with tab_data:
 Rincian lengkap setiap sumber ada di `data/SUMBER_DATA.md`.
 """
     )
+    with st.expander("🩺 Cek kualitas data"):
+        st.caption("Pemeriksaan otomatis: ID ganda, kategori atau status tidak dikenal, tahun RFS tidak wajar, koordinat landing, "
+                   "relasi yang menggantung, kabel dengan kurang dari dua landing. Baris berstatus *perhatian* perlu dicek.")
+        st.dataframe(laporan.cek_kualitas(data), width="stretch", hide_index=True)
     st.markdown("**Download data (CSV/JSON)**")
     d1, d2, d3, d4 = st.columns(4)
     d1.download_button("kabel.csv", data.kabel.to_csv(index=False).encode("utf-8"), "kabel.csv", "text/csv", width="stretch")

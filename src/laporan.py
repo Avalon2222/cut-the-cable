@@ -1,0 +1,55 @@
+"""Laporan dan pemeriksaan kualitas data kabel laut.
+
+Fungsi murni (tanpa Streamlit) supaya mudah diuji: memeriksa konsistensi tabel kabel, landing station, dan relasi
+di antara keduanya; menyusun laporan Markdown; dan membuat teks ringkas yang siap dibagikan.
+"""
+from __future__ import annotations
+
+import pandas as pd
+
+from src import jaringan
+from src.muat_data import Data
+
+KATEGORI_SAH = {"domestik", "internasional", "transit"}
+STATUS_SAH = {"aktif", "rencana"}
+
+
+def cek_kualitas(data: Data) -> pd.DataFrame:
+    """Pemeriksaan kualitas kabel, landing station, dan relasi: kolom pemeriksaan, nilai, status ("ok" / "perhatian")."""
+    baris: list[tuple[str, str, str]] = []
+
+    def catat(nama: str, nilai: int | float | str, bermasalah: bool) -> None:
+        baris.append((nama, str(nilai), "perhatian" if bermasalah else "ok"))
+
+    kabel, landing, relasi = data.kabel, data.landing, data.relasi
+    catat("Jumlah kabel", len(kabel), len(kabel) == 0)
+    catat("Jumlah landing station", len(landing), len(landing) == 0)
+    if kabel.empty or landing.empty:
+        return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+    catat("ID kabel ganda", int(kabel["id"].duplicated().sum()), bool(kabel["id"].duplicated().any()))
+    catat("ID landing ganda", int(landing["id"].duplicated().sum()), bool(landing["id"].duplicated().any()))
+
+    kategori_asing = int((~kabel["kategori"].isin(KATEGORI_SAH)).sum())
+    catat("Kategori kabel tidak dikenal", kategori_asing, kategori_asing > 0)
+    status_asing = int((~kabel["status"].isin(STATUS_SAH)).sum())
+    catat("Status kabel tidak dikenal", status_asing, status_asing > 0)
+
+    tahun = pd.to_numeric(kabel["tahun_rfs"], errors="coerce")
+    tahun_aneh = int(((tahun < 1980) | (tahun > 2040)).sum())
+    catat("Tahun RFS di luar 1980–2040", tahun_aneh, tahun_aneh > 0)
+
+    lat = pd.to_numeric(landing["lat"], errors="coerce")
+    lon = pd.to_numeric(landing["lon"], errors="coerce")
+    koordinat_aneh = int((lat.isna() | lon.isna() | (lat.abs() > 90) | (lon.abs() > 180)).sum())
+    catat("Koordinat landing kosong atau di luar jangkauan", koordinat_aneh, koordinat_aneh > 0)
+
+    menggantung = int((~relasi["id_kabel"].isin(set(kabel["id"])) | ~relasi["id_landing"].isin(set(landing["id"]))).sum())
+    catat("Relasi ke kabel/landing yang tidak ada", menggantung, menggantung > 0)
+
+    per_kabel = relasi.groupby("id_kabel")["id_landing"].nunique()
+    kabel_idn = kabel[kabel["kategori"].isin(["domestik", "internasional"])]
+    kurang = int((per_kabel.reindex(kabel_idn["id"]).fillna(0) < 2).sum())
+    catat("Kabel Indonesia dengan kurang dari 2 landing", kurang, kurang > 0)
+
+    return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
