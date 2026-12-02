@@ -85,3 +85,23 @@ def laporan_markdown(data: Data, tahun_acuan: int, n_teratas: int = 5) -> str:
         baris += [f"| {p.pemilik} | {int(p.kabel)} | {int(p.domestik)} | {int(p.internasional)} |" for p in pemilik.itertuples()]
     baris += ["", "_Sumber: TeleGeography Submarine Cable Map (CC BY-NC-SA 3.0); diolah di Cut the Cable._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(data: Data, tahun_acuan: int, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum jaringan kabel, siap ditempel ke media sosial."""
+    kabel_idn = data.kabel[data.kabel["kategori"].isin(["domestik", "internasional"])]
+    aktif = kabel_idn[kabel_idn["status"] == "aktif"]
+    if aktif.empty:
+        return "Cut the Cable: tidak ada kabel aktif di data."
+    gerbang = jaringan.gateway_luar_negeri(data)
+    teks = (
+        f"Cut the Cable: {len(aktif)} kabel laut aktif mendarat di Indonesia "
+        f"({int((aktif['kategori'] == 'internasional').sum())} internasional), "
+        f"{int((kabel_idn['status'] == 'rencana').sum())} lagi direncanakan."
+    )
+    if not gerbang.empty:
+        teks += f" Gerbang utama ke dunia: {gerbang.iloc[0]['negara']} ({int(gerbang.iloc[0]['n_kabel'])} kabel)."
+    teks += " #kabellaut #infrastruktur"
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks

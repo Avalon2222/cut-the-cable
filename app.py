@@ -707,6 +707,9 @@ Rincian lengkap setiap sumber ada di `data/SUMBER_DATA.md`.
     st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(data, pd.Timestamp.now(tz="Asia/Jakarta").year).encode("utf-8"),
                        "laporan_kabel_laut.md", "text/markdown",
                        help="Angka utama jaringan, gerbang luar negeri, kabel paling kritis, dan pemilik teratas dalam format Markdown.")
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum jaringan kabel Indonesia. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(data, pd.Timestamp.now(tz="Asia/Jakarta").year), language=None)
     with st.expander("🩺 Cek kualitas data"):
         st.caption("Pemeriksaan otomatis: ID ganda, kategori atau status tidak dikenal, tahun RFS tidak wajar, koordinat landing, "
                    "relasi yang menggantung, kabel dengan kurang dari dua landing. Baris berstatus *perhatian* perlu dicek.")
