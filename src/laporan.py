@@ -53,3 +53,35 @@ def cek_kualitas(data: Data) -> pd.DataFrame:
     catat("Kabel Indonesia dengan kurang dari 2 landing", kurang, kurang > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(data: Data, tahun_acuan: int, n_teratas: int = 5) -> str:
+    """Laporan Markdown: angka utama jaringan, gerbang luar negeri, kabel paling kritis, dan pemilik teratas."""
+    kabel_idn = data.kabel[data.kabel["kategori"].isin(["domestik", "internasional"])]
+    aktif = kabel_idn[kabel_idn["status"] == "aktif"]
+    baris = ["# Cut the Cable: kabel laut Indonesia", ""]
+    if aktif.empty:
+        baris.append("_Tidak ada kabel aktif di data._")
+        return "\n".join(baris)
+    landing_idn = data.landing[data.landing["negara"] == "Indonesia"]
+    baris += [
+        f"- Kabel aktif yang mendarat di Indonesia: **{len(aktif)}** "
+        f"(domestik {int((aktif['kategori'] == 'domestik').sum())}, internasional {int((aktif['kategori'] == 'internasional').sum())})",
+        f"- Kabel rencana: **{int((kabel_idn['status'] == 'rencana').sum())}**; landing station Indonesia: **{len(landing_idn)}**",
+    ]
+    for kalimat in jaringan.temuan_cepat(data, tahun_acuan):
+        baris.append(f"- {kalimat}")
+    gerbang = jaringan.gateway_luar_negeri(data).head(n_teratas)
+    if not gerbang.empty:
+        baris += ["", "## Gerbang luar negeri", "", "| Negara | Kabel |", "|---|---|"]
+        baris += [f"| {g.negara} | {int(g.n_kabel)} |" for g in gerbang.itertuples()]
+    kritis = jaringan.kabel_kritis(data, teratas=n_teratas)
+    if not kritis.empty:
+        baris += ["", "## Kabel paling kritis (jika hanya kabel itu yang putus)", "", "| Kabel | Kategori | Landing terputus | Gelap total |", "|---|---|---|---|"]
+        baris += [f"| {k.nama} | {k.kategori} | {int(k.terputus)} | {int(k.gelap_total)} |" for k in kritis.itertuples()]
+    pemilik = jaringan.pemilik_teratas(data, teratas=n_teratas)
+    if not pemilik.empty:
+        baris += ["", "## Pemilik teratas", "", "| Pemilik | Kabel | Domestik | Internasional |", "|---|---|---|---|"]
+        baris += [f"| {p.pemilik} | {int(p.kabel)} | {int(p.domestik)} | {int(p.internasional)} |" for p in pemilik.itertuples()]
+    baris += ["", "_Sumber: TeleGeography Submarine Cable Map (CC BY-NC-SA 3.0); diolah di Cut the Cable._"]
+    return "\n".join(baris)
