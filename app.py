@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import glosarium, jaringan, laporan, muat_data, skenario, wilayah
+from src import glosarium, jaringan, laporan, muat_data, skenario, tautan, wilayah
 from src.jaringan import PENJELASAN_STATUS, STATUS, WARNA_STATUS
 from src.muat_data import LABEL_KATEGORI
 from src.skenario import AREA_PRESET, Kotak
@@ -111,6 +111,12 @@ n_int_aktif = int((kabel_aktif["kategori"] == "internasional").sum())
 # 2. SIDEBAR
 # ----------------------------------------------------------------------------
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("✂️ Cut the Cable")
     st.caption("Peta kabel internet bawah laut Indonesia, dan apa yang terjadi kalau salah satunya putus.")
 
@@ -120,16 +126,17 @@ with st.sidebar:
     tampil_transit = st.checkbox("Kabel kawasan (lewat, tidak mendarat)", value=False)
     tampil_rencana = st.checkbox("Kabel rencana / dalam pembangunan", value=False)
     tampil_landing = st.checkbox("Landing station", value=True)
-    tampil_dc = st.checkbox("Data center besar", value=False,
+    tampil_dc = st.checkbox("Data center besar", value=tautan.baca_saklar(params_url, "dc", False),
                             help="Lokasi 27 data center besar dari proyek dc-impact-dashboard; relevan karena data center bergantung pada kabel ini.")
 
     st.subheader("Model")
     radius_darat = st.slider(
-        "Radius sambungan darat (km)", 0, 300, int(jaringan.RADIUS_DARAT_KM), step=10,
+        "Radius sambungan darat (km)", 0, 300,
+        tautan.baca_angka(params_url, "radius", 0, 300, int(jaringan.RADIUS_DARAT_KM)), step=10,
         help="Dua landing station senegara yang lebih dekat dari jarak ini dianggap tersambung lewat serat optik darat "
              "(misalnya Jakarta-Ancol-Tanjung Pakis atau Batam-Nongsa). 0 = tanpa sambungan darat.",
     )
-    sertakan_rencana = st.toggle("Hitung juga kabel rencana", value=False,
+    sertakan_rencana = st.toggle("Hitung juga kabel rencana", value=tautan.baca_saklar(params_url, "rencana", False),
                                  help="Masukkan kabel yang belum beroperasi ke dalam graf, untuk melihat masa depan.")
 
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan penjelasan, rumus, dan potongan kode di setiap bagian.")
