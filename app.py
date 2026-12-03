@@ -139,6 +139,13 @@ with st.sidebar:
     sertakan_rencana = st.toggle("Hitung juga kabel rencana", value=tautan.baca_saklar(params_url, "rencana", False),
                                  help="Masukkan kabel yang belum beroperasi ke dalam graf, untuk melihat masa depan.")
 
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"dc": tampil_dc, "radius": radius_darat, "rencana": sertakan_rencana}
+    bawaan_url = {"dc": False, "radius": int(jaringan.RADIUS_DARAT_KM), "rencana": False}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan penjelasan, rumus, dan potongan kode di setiap bagian.")
 
     st.subheader("Data")
