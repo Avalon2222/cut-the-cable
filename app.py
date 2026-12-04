@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import glosarium, jaringan, laporan, muat_data, skenario, tautan, wilayah
+from src import aksesibel, glosarium, jaringan, laporan, muat_data, skenario, tautan, wilayah
 from src.jaringan import PENJELASAN_STATUS, STATUS, WARNA_STATUS
 from src.muat_data import LABEL_KATEGORI
 from src.skenario import AREA_PRESET, Kotak
@@ -293,7 +293,7 @@ with tab_peta:
     temuan = jaringan.temuan_cepat(data, pd.Timestamp.now(tz="Asia/Jakarta").year)
     if temuan:
         st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
-    st.plotly_chart(peta_jaringan(id_sorot), width="stretch", key="peta_utama")
+    aksesibel.tampilkan_grafik(st, "g1", peta_jaringan(id_sorot), width="stretch", key="peta_utama")
 
     if id_sorot:
         k = data.kabel.set_index("id").loc[id_sorot]
@@ -446,7 +446,7 @@ with tab_putus:
             ]
             ukuran = 7 if status == "Aman" else 12
             tambah_landing(fig, sub, WARNA_STATUS[status], status, ukuran, teks)
-        st.plotly_chart(fig, width="stretch", key="peta_dampak")
+        aksesibel.tampilkan_grafik(st, "g2", fig, width="stretch", key="peta_dampak")
 
         kiri, kanan = st.columns([1, 1])
         tabel_wil = jaringan.ringkas_wilayah(hasil)
@@ -459,7 +459,7 @@ with tab_putus:
         )
         fig_w = rapikan(fig_w, 420)
         fig_w.update_layout(legend=dict(orientation="h", yanchor="top", y=-0.12, x=0), margin=dict(t=50, b=10))
-        kiri.plotly_chart(fig_w, width="stretch", key="bar_wilayah")
+        aksesibel.tampilkan_grafik(kiri, "g3", fig_w, width="stretch", key="bar_wilayah")
 
         terdampak = hasil_aktif[hasil_aktif["status"] != "Aman"][
             ["kota", "wilayah", "status", "n_kabel_awal", "n_kabel_sisa", "pintu_awal", "pintu_sisa", "kabel_hilang"]
@@ -549,7 +549,7 @@ with tab_gateway:
     )
     fig.update_traces(texttemplate="%{text}%", textposition="outside", cliponaxis=False)
     fig.update_layout(coloraxis_showscale=False, yaxis=dict(autorange="reversed"))
-    c1.plotly_chart(rapikan(fig, 460), width="stretch", key="bar_gateway")
+    aksesibel.tampilkan_grafik(c1, "g4", rapikan(fig, 460), width="stretch", key="bar_gateway")
 
     # Sankey: landing station Indonesia -> negara tujuan
     kabel_int = kabel_idn[(kabel_idn["kategori"] == "internasional") & (kabel_idn["status"].isin(["aktif", "rencana"] if sertakan_rencana else ["aktif"]))]
@@ -569,7 +569,7 @@ with tab_gateway:
                   hovertemplate="%{source.label} → %{target.label}: %{value} kabel<extra></extra>"),
     ))
     fig_s.update_layout(title="Landing station Indonesia → negara tujuan (lebar = jumlah kabel)")
-    c2.plotly_chart(rapikan(fig_s, 460), width="stretch", key="sankey")
+    aksesibel.tampilkan_grafik(c2, "g5", rapikan(fig_s, 460), width="stretch", key="sankey")
 
     st.info(
         f"💡 **Singapura adalah pintu utama.** {persen_sg}% kabel internasional aktif Indonesia mendarat di Singapura, "
@@ -590,7 +590,7 @@ with tab_gateway:
             color_discrete_map={k: WARNA_KATEGORI[k] for k in ("domestik", "internasional")},
             hover_data={"panjang_km": ":,.0f"},
         )
-        st.plotly_chart(rapikan(fig_p, 460), width="stretch", key="bar_pemilik")
+        aksesibel.tampilkan_grafik(st, "g6", rapikan(fig_p, 460), width="stretch", key="bar_pemilik")
 
     st.subheader("Kapan kabel-kabel ini dibangun?")
     per_tahun = jaringan.kabel_per_tahun(data)
@@ -600,7 +600,7 @@ with tab_gateway:
     fig_t = px.bar(per_tahun, x="tahun_rfs", y="jumlah", color="kelompok", color_discrete_map=warna_kelompok,
                    title="Jumlah kabel menurut tahun siap pakai (RFS)", labels={"tahun_rfs": "Tahun", "jumlah": "Kabel", "kelompok": ""})
     fig_t.update_layout(bargap=0.15)
-    st.plotly_chart(rapikan(fig_t, 360), width="stretch", key="bar_tahun")
+    aksesibel.tampilkan_grafik(st, "g7", rapikan(fig_t, 360), width="stretch", key="bar_tahun")
     st.caption("Gelombang 2018-2019 adalah Palapa Ring (barat, tengah, timur) yang menyambungkan Indonesia timur; "
                "2025-2029 diisi kabel trans-Pasifik baru (Bifrost, Echo, Apricot, Hawaiki Nui, APX West) yang mendarat di Jakarta, Batam, dan Manado.")
 
@@ -646,12 +646,12 @@ with tab_landing:
     )
     fig.update_traces(texttemplate="%{text}%", textposition="outside", cliponaxis=False)
     fig.update_layout(coloraxis_showscale=False, yaxis=dict(autorange="reversed"))
-    c1.plotly_chart(rapikan(fig, 400), width="stretch", key="bar_landing_wilayah")
+    aksesibel.tampilkan_grafik(c1, "g8", rapikan(fig, 400), width="stretch", key="bar_landing_wilayah")
 
     fig_h = px.histogram(landing_idn_aktif, x="n_kabel", nbins=14, title="Sebaran jumlah kabel per landing station",
                          labels={"n_kabel": "Jumlah kabel aktif"}, color_discrete_sequence=[WARNA_KATEGORI["internasional"]])
     fig_h.update_layout(yaxis_title="Landing station", bargap=0.1)
-    c2.plotly_chart(rapikan(fig_h, 400), width="stretch", key="hist_landing")
+    aksesibel.tampilkan_grafik(c2, "g9", rapikan(fig_h, 400), width="stretch", key="hist_landing")
 
     teratas = landing_idn_aktif.sort_values("n_kabel", ascending=False).head(3)
     st.info(
