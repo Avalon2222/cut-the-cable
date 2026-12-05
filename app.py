@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, glosarium, jaringan, laporan, muat_data, skenario, tautan, wilayah
+from src import aksesibel, glosarium, jaringan, kesegaran, laporan, muat_data, skenario, tautan, wilayah
 from src.jaringan import PENJELASAN_STATUS, STATUS, WARNA_STATUS
 from src.muat_data import LABEL_KATEGORI
 from src.skenario import AREA_PRESET, Kotak
@@ -275,6 +275,14 @@ def peta_jaringan(sorot: str | None = None) -> go.Figure:
         tambah_garis(fig, [sorot], f"Disorot: {nama_kabel.get(sorot, sorot)}", "#ffffff", 4.5, 1.0)
     return fig
 
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Kabel laut & landing station", [data.meta["dibangun"]], "statis", baris=len(data.kabel)),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 # ----------------------------------------------------------------------------
 # 5. TAB
@@ -738,6 +746,12 @@ Rincian lengkap setiap sumber ada di `data/SUMBER_DATA.md`.
 
 # ---------------------------------------------------------------- 5f. HOW IT WORKS
 with tab_cara:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: landing station", key="cari_istilah")
