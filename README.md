@@ -43,6 +43,16 @@ landing station, pemilik, dan geometri jalurnya lewat API publik. Dengan teori g
 bisa dihitung sendiri dalam sepersekian detik. Proyek ini sekaligus menjadi latihan graf (komponen terhubung), geometri
 komputasi sederhana (potongan garis vs persegi), dan membuat peta interaktif dari GeoJSON.
 
+## 🚀 Mulai dari sini
+
+**Wilayah mana di Indonesia yang ikut gelap kalau kabel laut tertentu putus?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **🗺️ The map**: Lihat jaringan kabel laut Indonesia, lalu sorot satu kabel untuk melihat jalurnya.
+2. **✂️ Cut the cable**: Pilih kabel yang diputus, lalu lihat wilayah mana yang kehilangan sambungan.
+3. **🌏 Gateways**: Lihat ke negara mana saja kabel internasional Indonesia tersambung.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
