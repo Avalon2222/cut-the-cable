@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, glosarium, jaringan, kesegaran, laporan, muat_data, panduan, skenario, tautan, wilayah
+from src import aksesibel, glosarium, jaringan, kesegaran, laporan, muat_data, mulai_cepat, panduan, skenario, tautan, wilayah
 from src.jaringan import PENJELASAN_STATUS, STATUS, WARNA_STATUS
 from src.muat_data import LABEL_KATEGORI
 from src.skenario import AREA_PRESET, Kotak
@@ -298,6 +298,10 @@ def tampilkan_tip(label: str) -> None:
 # 5. TAB
 # ----------------------------------------------------------------------------
 LABEL_TAB = ["🗺️ The map", "✂️ Cut the cable", "🌏 Gateways", "🏝️ Landing stations", "📋 Data & Sources", "🧭 How it works"]
+# APA: tiga langkah pertama untuk pengunjung baru (lihat src/mulai_cepat.py). MENGAPA: aplikasi ini punya
+# banyak tab; pengunjung yang baru datang langsung tahu harus mulai dari mana.
+with st.expander(mulai_cepat.JUDUL, expanded=False):
+    st.markdown(mulai_cepat.teks_mulai(LABEL_TAB))
 tab_peta, tab_putus, tab_gateway, tab_landing, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ---------------------------------------------------------------- 5a. PETA
