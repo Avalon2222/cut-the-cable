@@ -21,7 +21,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, glosarium, jaringan, kesegaran, laporan, muat_data, skenario, tautan, wilayah
+from src import aksesibel, glosarium, jaringan, kesegaran, laporan, muat_data, panduan, skenario, tautan, wilayah
 from src.jaringan import PENJELASAN_STATUS, STATUS, WARNA_STATUS
 from src.muat_data import LABEL_KATEGORI
 from src.skenario import AREA_PRESET, Kotak
@@ -283,16 +283,26 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Kabel laut & landing station", [data.meta["dibangun"]], "statis", baris=len(data.kabel)),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
+
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
 
 # ----------------------------------------------------------------------------
 # 5. TAB
 # ----------------------------------------------------------------------------
-tab_peta, tab_putus, tab_gateway, tab_landing, tab_data, tab_cara = st.tabs(
-    ["🗺️ The map", "✂️ Cut the cable", "🌏 Gateways", "🏝️ Landing stations", "📋 Data & Sources", "🧭 How it works"]
-)
+LABEL_TAB = ["🗺️ The map", "✂️ Cut the cable", "🌏 Gateways", "🏝️ Landing stations", "📋 Data & Sources", "🧭 How it works"]
+tab_peta, tab_putus, tab_gateway, tab_landing, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ---------------------------------------------------------------- 5a. PETA
 with tab_peta:
+    tampilkan_tip(LABEL_TAB[0])
     c1, c2 = st.columns([3, 1])
     c1.subheader("Jaringan kabel bawah laut Indonesia")
     pilihan_sorot = ["(tidak ada)"] + kabel_idn.sort_values("nama")["nama"].tolist()
@@ -381,6 +391,7 @@ perairan Indonesia (`src/wilayah.py: KOTAK_INDONESIA`).
 
 # ---------------------------------------------------------------- 5b. SIMULASI
 with tab_putus:
+    tampilkan_tip(LABEL_TAB[1])
     st.subheader("Kalau kabel ini putus, siapa yang gelap?")
     st.caption(
         "Pilih cara memutus, lalu lihat landing station mana yang kehilangan jalur. Model: kabel yang diputus dianggap mati "
@@ -545,6 +556,7 @@ Kode: `src/skenario.py` (`segmen_memotong_kotak`, `kabel_lewat_kotak`), diuji di
                    "langsung memutus satu atau beberapa landing station dari dunia.")
 
 with tab_gateway:
+    tampilkan_tip(LABEL_TAB[2])
     st.subheader("Ke mana kabel internasional Indonesia pergi?")
     st.caption("Satu kabel bisa mendarat di beberapa negara sekaligus, sehingga total persen melebihi 100%.")
     gateway_df = jaringan.gateway_luar_negeri(data, sertakan_rencana=sertakan_rencana)
@@ -634,6 +646,7 @@ Kode: `jaringan.gateway_luar_negeri` dan bagian 5c di `app.py`.
 
 # ---------------------------------------------------------------- 5d. LANDING STATION
 with tab_landing:
+    tampilkan_tip(LABEL_TAB[3])
     st.subheader("Siapa yang punya cadangan, siapa yang tidak?")
     per_wil = (
         landing_idn_aktif.groupby("wilayah")
@@ -704,6 +717,7 @@ hari ada titik yang salah wilayah, tambahkan kota itu ke daftar uji dulu, baru p
 
 # ---------------------------------------------------------------- 5e. DATA & SOURCES
 with tab_data:
+    tampilkan_tip(LABEL_TAB[4])
     st.subheader("Sumber data dan keterbatasan")
     st.markdown(
         f"""
@@ -746,6 +760,7 @@ Rincian lengkap setiap sumber ada di `data/SUMBER_DATA.md`.
 
 # ---------------------------------------------------------------- 5f. HOW IT WORKS
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[5])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
