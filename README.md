@@ -165,6 +165,19 @@ cut-the-cable/
 - Kabel paling kritis: hitung otomatis kabel mana yang, bila putus sendirian, paling banyak menggelapkan landing station.
 - Pembaruan berkala: GitHub Actions bulanan untuk menjalankan `scripts/bangun_data.py`.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Cut the Cable [Perangkat lunak]. GitHub. https://github.com/Avalon2222/cut-the-cable. Aplikasi web: https://cut-the-cable.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [Submarine Cable Map](https://www.submarinecablemap.com/), TeleGeography. Lisensi: CC BY-NC-SA 3.0
+- [Dashboard Dampak Data Center Indonesia](https://github.com/Avalon2222/dc-impact-dashboard), Avalon2222. Lisensi: MIT
+
 ## Lisensi
 
 Kode: MIT. Data kabel mengikuti lisensi Submarine Cable Map (CC BY-NC-SA 3.0); lihat `data/SUMBER_DATA.md`.

@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Cut the Cable"
+abstract: "Cut one cable. Watch who goes dark. Peta kabel internet bawah laut Indonesia dan simulasi: kabel mana yang putus, daerah mana yang kehilangan jalur. Python · networkx · Plotly · Streamlit"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/cut-the-cable"
+url: "https://cut-the-cable.streamlit.app"
+license: MIT
+date-released: "2026-11-05"
+keywords:
+  - "data-visualization"
+  - "geospatial"
+  - "graph-theory"
+  - "indonesia"
+  - "internet-infrastructure"
+  - "network-analysis"
+  - "networkx"
+  - "open-data"
+references:
+  - type: data
+    title: "Submarine Cable Map"
+    authors:
+      - name: "TeleGeography"
+    url: "https://www.submarinecablemap.com/"
+  - type: data
+    title: "Dashboard Dampak Data Center Indonesia"
+    authors:
+      - name: "Avalon2222"
+    url: "https://github.com/Avalon2222/dc-impact-dashboard"
+    year: 2026
