@@ -1,0 +1,107 @@
+{
+  "dibuat": "2026-12-09T13:15:28+07:00",
+  "berkas": {
+    "META.json": {
+      "nama": "META.json",
+      "ukuran": 274,
+      "baris": 7,
+      "kolom": [
+        "dibangun",
+        "n_kabel",
+        "n_kabel_dunia",
+        "n_kabel_per_kategori",
+        "n_landing",
+        "n_landing_indonesia",
+        "sumber"
+      ],
+      "sidik": "7fcd928be356"
+    },
+    "data_center.csv": {
+      "nama": "data_center.csv",
+      "ukuran": 9127,
+      "baris": 27,
+      "kolom": [
+        "id",
+        "nama",
+        "operator",
+        "lokasi",
+        "kabupaten_kota",
+        "provinsi",
+        "lat",
+        "lon",
+        "kapasitas_it_mw",
+        "status",
+        "tahun",
+        "tipe",
+        "keyakinan",
+        "sumber",
+        "url_sumber",
+        "catatan"
+      ],
+      "sidik": "a725098b47e8"
+    },
+    "kabel.csv": {
+      "nama": "kabel.csv",
+      "ukuran": 29069,
+      "baris": 118,
+      "kolom": [
+        "id",
+        "nama",
+        "kategori",
+        "status",
+        "tahun_rfs",
+        "rfs",
+        "panjang_km",
+        "pemilik",
+        "pemasok",
+        "n_landing",
+        "n_landing_indonesia",
+        "negara",
+        "warna",
+        "url"
+      ],
+      "sidik": "395adbc19a19"
+    },
+    "kabel_geo.json": {
+      "nama": "kabel_geo.json",
+      "ukuran": 176667,
+      "baris": 118,
+      "kolom": [
+        "id",
+        "kategori",
+        "nama",
+        "status"
+      ],
+      "sidik": "6986e81bad93"
+    },
+    "kabel_landing.csv": {
+      "nama": "kabel_landing.csv",
+      "ukuran": 29119,
+      "baris": 684,
+      "kolom": [
+        "id_kabel",
+        "id_landing",
+        "urutan"
+      ],
+      "sidik": "94d43c6ff6c9"
+    },
+    "landing_station.csv": {
+      "nama": "landing_station.csv",
+      "ukuran": 62939,
+      "baris": 361,
+      "kolom": [
+        "id",
+        "nama",
+        "kota",
+        "negara",
+        "lat",
+        "lon",
+        "wilayah",
+        "n_kabel_aktif",
+        "n_kabel",
+        "url"
+      ],
+      "sidik": "16336427d971"
+    }
+  }
+}
