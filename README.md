@@ -165,6 +165,23 @@ cut-the-cable/
 - Kabel paling kritis: hitung otomatis kabel mana yang, bila putus sendirian, paling banyak menggelapkan landing station.
 - Pembaruan berkala: GitHub Actions bulanan untuk menjalankan `scripts/bangun_data.py`.
 
+## 🔍 Cari di semua data
+
+Pertanyaan yang paling sering muncul saat membuka folder `data/` adalah "kata ini ada di berkas mana?". Bagian
+**🔍 Cari di semua data** di tab penjelasan menjawabnya dengan satu kotak: ketik kata atau angka (minimal 2
+karakter), lalu semua berkas CSV dan JSON di `data/` diperiksa sekaligus tanpa peka huruf besar maupun aksen.
+Hasilnya berupa tabel berkas yang cocok (jumlah baris cocok, total baris, kolom tempat kata itu muncul) dan
+beberapa contoh baris dengan kata kuncinya ditebalkan.
+
+Logikanya ada di `src/pencarian.py` dan bisa dipakai langsung dari Python:
+
+```python
+from src import pencarian
+
+for cocokan in pencarian.cari_di_data("Jakarta"):
+    print(cocokan.berkas, cocokan.baris_cocok, cocokan.nama_kolom)
+```
+
 ## 🔄 Apa yang berubah sejak cuplikan terakhir
 
 Berkas di `data/` bisa berubah tanpa terasa, apalagi yang diperbarui otomatis. `data/cuplikan_data.json`
